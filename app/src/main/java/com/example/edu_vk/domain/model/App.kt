@@ -9,5 +9,6 @@ data class App (
     val category: Category,
     val ageRating: Int,
     val size: Float,
-    val iconUrl: String
+    val iconUrl: String,
+    val isInWishlist: Boolean = false
 )

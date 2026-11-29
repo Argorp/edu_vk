@@ -1,8 +1,38 @@
 package com.example.edu_vk.data.mapper
 
 import com.example.edu_vk.data.dto.CatalogResponseDto
+import com.example.edu_vk.data.local.AppDetailsEntity
 import com.example.edu_vk.domain.model.App
 import com.example.edu_vk.domain.model.Category
+
+// Entity -> Domain
+fun AppDetailsEntity.toDomain():App = App(
+    id = id,
+    name = name,
+    developer = developer,
+    shortDescription = shortDescription,
+    fullDescription = fullDescription,
+    category = mapCategory(category),
+    ageRating = ageRating + 1, // TODO(просмотреть изменения)
+    size = size,
+    iconUrl = iconUrl,
+    isInWishlist = isInWishlist
+)
+
+
+// Domain -> Entity
+fun App.toEntity(): AppDetailsEntity = AppDetailsEntity(
+    id = id,
+    name = name,
+    developer = developer,
+    shortDescription = shortDescription,
+    fullDescription = fullDescription,
+    category = mapCategoryToString(category),
+    ageRating = ageRating,
+    size = size,
+    iconUrl = iconUrl,
+    isInWishlist = isInWishlist
+)
 
 fun CatalogResponseDto.toDomain(): App = App(
     id = id,
@@ -24,6 +54,8 @@ fun App.toDto(): CatalogResponseDto = CatalogResponseDto(
     iconUrl = iconUrl
 )
 
+
+// String -> Category
 private fun mapCategory(categoryString: String): Category {
     return when (categoryString) {
         "Производительность" -> Category.PRODUCTIVITY
@@ -46,6 +78,7 @@ private fun mapCategory(categoryString: String): Category {
     }
 }
 
+// Category -> String
 private fun mapCategoryToString(category: Category): String = when(category) {
     Category.PRODUCTIVITY -> "Производительность"
     Category.HEALTH -> "Здоровье и фитнес"
