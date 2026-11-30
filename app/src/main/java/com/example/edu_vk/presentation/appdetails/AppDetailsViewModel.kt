@@ -3,6 +3,7 @@ package com.example.edu_vk.presentation.appdetails
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.edu_vk.domain.model.App
+import com.example.edu_vk.domain.repository.AppDetailsRepository
 import com.example.edu_vk.domain.repository.AppRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -11,12 +12,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
-    private val repo: AppRepository
-): ViewModel() {
+    private val repo: AppRepository,
+    private val appDetailsRepository: AppDetailsRepository
+) : ViewModel() {
 
     private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Loading)
     val state: StateFlow<AppDetailsState> = _state.asStateFlow()
@@ -28,21 +30,26 @@ class AppDetailsViewModel @Inject constructor(
     val events: SharedFlow<AppDetailsEvent> = _events.asSharedFlow()
 
     private var currentAppId: String? = null
+    private var observeJob: Job? = null
+    private var installJob: Job? = null
 
     fun load(appId: String) {
         if (currentAppId == appId && _state.value is AppDetailsState.Content) return
 
         currentAppId = appId
         _state.value = AppDetailsState.Loading
+        observeJob?.cancel()
 
         viewModelScope.launch {
             try {
-                val app = repo.getAppById(appId)
+                val networkApp = repo.getAppById(appId)
+
                 val allApps = repo.getAllApps()
                 _showcaseApps.value = allApps.take(9)
 
-                if (app != null) {
-                    _state.value = AppDetailsState.Content(app, descriptionCollapsed = true)
+                if (networkApp != null) {
+                    appDetailsRepository.syncAppDetails(networkApp)
+                    observeAppDetails()
                 } else {
                     _state.value = AppDetailsState.Error
                 }
@@ -52,20 +59,36 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
-    private var installJob: Job? = null
+    private fun observeAppDetails() {
+        observeJob = viewModelScope.launch {
+            appDetailsRepository.observeAppDetails(currentAppId!!)
+                .catch { _state.value = AppDetailsState.Error }
+                .collect { app ->
+                    val previousState = _state.value as? AppDetailsState.Content
+
+                    _state.value = AppDetailsState.Content(
+                        appDetails = app,
+                        descriptionCollapsed = previousState?.descriptionCollapsed ?: true,
+                        installState = previousState?.installState ?: InstallState.NotInstalled
+                    )
+                }
+        }
+    }
+
+    fun toggleWishlist() {
+        viewModelScope.launch {
+            currentAppId?.let { appDetailsRepository.toggleWishlist(it) }
+        }
+    }
 
     fun onInstallClick() {
-        val cur_state = _state.value
-        if (cur_state !is AppDetailsState.Content)
-            return
+        val curState = _state.value
+        if (curState !is AppDetailsState.Content) return
 
-        if (cur_state.installState is InstallState.Installing) {
+        if (curState.installState is InstallState.Installing) {
             installJob?.cancel()
             _state.update {
-                if (it is AppDetailsState.Content)
-                    it.copy(installState = InstallState.NotInstalled)
-                else
-                    it
+                if (it is AppDetailsState.Content) it.copy(installState = InstallState.NotInstalled) else it
             }
         } else {
             installJob = viewModelScope.launch {
@@ -80,10 +103,15 @@ class AppDetailsViewModel @Inject constructor(
                 _state.update {
                     if (it is AppDetailsState.Content)
                         it.copy(installState = InstallState.Installing(progress))
-                    else
-                        it
+                    else it
                 }
-                delay(duration = 3.seconds)
+                delay(150.milliseconds)
+            }
+
+            _state.update {
+                if (it is AppDetailsState.Content)
+                    it.copy(installState = InstallState.Installed)
+                else it
             }
         } catch (e: CancellationException) {
             throw e
@@ -97,11 +125,6 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
-    fun onLogoClick() {
-        viewModelScope.launch {
-            _events.emit(AppDetailsEvent.ShowSnackbar("Это иконка !!!"))
-        }
-    }
 }
 
 sealed interface AppDetailsEvent {
