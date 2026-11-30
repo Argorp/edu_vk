@@ -5,10 +5,7 @@ import com.example.edu_vk.data.mapper.toDomain
 import com.example.edu_vk.data.mapper.toEntity
 import com.example.edu_vk.domain.model.App
 import com.example.edu_vk.domain.repository.AppDetailsRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 import javax.inject.Singleton
 
