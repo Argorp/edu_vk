@@ -13,7 +13,7 @@ interface AppDetailsDao {
 
     // TODO(доделать случай конфилкта ?)
     @Insert
-    suspend fun insetAppDetails(entity: AppDetailsEntity)
+    suspend fun insertAppDetails(entity: AppDetailsEntity)
 
     @Query("UPDATE app_details SET isInWishlist = :isInWishlist WHERE id = :id")
     suspend fun updateWishlistStatus(id: String, isInWishlist: Boolean)
