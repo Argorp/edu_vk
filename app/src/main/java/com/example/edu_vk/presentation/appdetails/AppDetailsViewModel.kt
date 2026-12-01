@@ -1,5 +1,6 @@
 package com.example.edu_vk.presentation.appdetails
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.edu_vk.domain.model.App
@@ -40,21 +41,26 @@ class AppDetailsViewModel @Inject constructor(
         _state.value = AppDetailsState.Loading
         observeJob?.cancel()
 
+        observeAppDetails()
+
         viewModelScope.launch {
             try {
                 val networkApp = repo.getAppById(appId)
-
-                val allApps = repo.getAllApps()
-                _showcaseApps.value = allApps.take(9)
+                val showcase = repo.getAllApps()
+                _showcaseApps.value = showcase.take(9)
 
                 if (networkApp != null) {
                     appDetailsRepository.syncAppDetails(networkApp)
-                    observeAppDetails()
                 } else {
-                    _state.value = AppDetailsState.Error
+                    if (_state.value is AppDetailsState.Loading) {
+                        _state.value = AppDetailsState.Error
+                    }
                 }
             } catch (e: Exception) {
-                _state.value = AppDetailsState.Error
+                Log.e("AppDetails", "Network error", e)
+                if (_state.value is AppDetailsState.Loading) {
+                    _state.value = AppDetailsState.Error
+                }
             }
         }
     }
@@ -64,6 +70,7 @@ class AppDetailsViewModel @Inject constructor(
             appDetailsRepository.observeAppDetails(currentAppId!!)
                 .catch { _state.value = AppDetailsState.Error }
                 .collect { app ->
+                    Log.d("WISHLIST", "Flow emitted: isInWishlist=${app.isInWishlist}")
                     val previousState = _state.value as? AppDetailsState.Content
 
                     _state.value = AppDetailsState.Content(
@@ -77,7 +84,9 @@ class AppDetailsViewModel @Inject constructor(
 
     fun toggleWishlist() {
         viewModelScope.launch {
+            Log.d("WISHLIST", "toggleWishlist called, id=$currentAppId")
             currentAppId?.let { appDetailsRepository.toggleWishlist(it) }
+            Log.d("WISHLIST", "After toggle, DB updated")
         }
     }
 

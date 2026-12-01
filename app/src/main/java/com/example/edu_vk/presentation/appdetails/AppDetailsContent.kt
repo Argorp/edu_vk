@@ -1,5 +1,6 @@
 package com.example.edu_vk.presentation.appdetails
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -29,11 +30,12 @@ fun AppDetailsContent(
     val descriptionCollapsed = content.descriptionCollapsed
 
     Column(modifier.verticalScroll(rememberScrollState())) {
+        Log.d("WISHLIST", "UI: isInWishlist=${content.appDetails.isInWishlist}")
         AppDetailsToolbar(
             onBackClick = onBackClick,
             onShareClick = onShareClick,
             onWishlistClick = onWishlistClick,
-            isInWishlist = appDetails.isInWishlist
+            isInWishlist = content.appDetails.isInWishlist
         )
 
         Spacer(Modifier.height(8.dp))
@@ -46,8 +48,7 @@ fun AppDetailsContent(
         InstallButton(
             installState = content.installState,
             onClick = onInstallClick,
-            // TODO(поменять задний фон кнопки)
-            modifier = Modifier.background(color = Color(255, 255, 200))
+            modifier = Modifier.background(color = Color.Black)
         )
 
         Spacer(Modifier.height(12.dp))

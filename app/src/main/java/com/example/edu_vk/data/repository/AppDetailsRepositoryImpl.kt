@@ -1,5 +1,6 @@
 package com.example.edu_vk.data.repository
 
+import android.util.Log
 import com.example.edu_vk.data.local.dao.AppDetailsDao
 import com.example.edu_vk.data.mapper.toDomain
 import com.example.edu_vk.data.mapper.toEntity
@@ -19,9 +20,9 @@ class AppDetailsRepositoryImpl @Inject constructor(
 
     override suspend fun toggleWishlist(id: String) {
         val curEntity = appDetailsDao.getAppDetails(id).first()
-        // problem ?
-        curEntity.let {
-            appDetailsDao.updateWishlistStatus(id, it.isInWishlist)
+        Log.d("WISHLIST", "DB before update: isInWishlist=${curEntity?.isInWishlist}")
+        curEntity?.let {
+            appDetailsDao.updateWishlistStatus(id, !it.isInWishlist)
         }
     }
 

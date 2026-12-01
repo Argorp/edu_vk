@@ -30,7 +30,10 @@ fun AppDetailsToolbar(
         actions = {
             IconButton(onClick = onWishlistClick) {
                 Icon(
-                    imageVector = if (isInWishlist) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    imageVector = if (isInWishlist)
+                        Icons.Default.Favorite
+                    else
+                        Icons.Default.FavoriteBorder,
                     contentDescription = "Wishlist",
                     tint = if (isInWishlist) Color.Red else LocalContentColor.current
                 )
