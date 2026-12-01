@@ -27,7 +27,6 @@ import com.example.edu_vk.presentation.mapper.getIconByName
 fun AppDetailsHeader(
     app: App,
     modifier: Modifier = Modifier,
-    onLogoClick: () -> Unit
 ) {
     Row(
         modifier = modifier,

@@ -22,7 +22,7 @@ fun AppDetailsContent(
     onReadMoreClick: () -> Unit,
     onDeveloperClick: () -> Unit,
     onShowcaseAppClick: (String) -> Unit,
-    onLogoClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val appDetails = content.appDetails
@@ -32,13 +32,14 @@ fun AppDetailsContent(
         AppDetailsToolbar(
             onBackClick = onBackClick,
             onShareClick = onShareClick,
+            onWishlistClick = onWishlistClick,
+            isInWishlist = appDetails.isInWishlist
         )
 
         Spacer(Modifier.height(8.dp))
         AppDetailsHeader(
             app = appDetails,
             modifier = Modifier.padding(horizontal = 16.dp),
-            onLogoClick = onLogoClick
         )
 
         Spacer(Modifier.height(10.dp))

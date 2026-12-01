@@ -1,7 +1,7 @@
 package com.example.edu_vk.di
 
-import com.example.edu_vk.domain.repository.AppRepository
-import com.example.edu_vk.domain.repository.AppRepositoryImpl
+import com.example.edu_vk.data.repository.AppDetailsRepositoryImpl
+import com.example.edu_vk.domain.repository.*
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -16,4 +16,10 @@ abstract class RepositoryModule {
     abstract fun bindAppRepository (
         impl: AppRepositoryImpl
     ): AppRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppDetailsRepository (
+        impl: AppDetailsRepositoryImpl
+    ): AppDetailsRepository
 }

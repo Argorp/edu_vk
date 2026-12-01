@@ -65,11 +65,11 @@ fun AppDetailsScreen(
                     onReadMoreClick = { viewModel.expandDescription() },
                     onDeveloperClick = { },
                     onShowcaseAppClick = onShowcaseAppClick,
-                    onLogoClick = { viewModel.onLogoClick() },
                     modifier = Modifier
                         .fillMaxSize()
                         .safeDrawingPadding()
                         .padding(contentPadding),
+                    onWishlistClick = {viewModel.toggleWishlist()}
                 )
             }
         }
