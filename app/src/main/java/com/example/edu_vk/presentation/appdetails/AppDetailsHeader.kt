@@ -1,7 +1,6 @@
 package com.example.edu_vk.presentation.appdetails
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,13 +14,11 @@ import androidx.compose.ui.unit.sp
 import com.example.edu_vk.R
 import com.example.edu_vk.domain.model.Category
 import kotlin.math.roundToInt
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.example.edu_vk.domain.model.App
-import com.example.edu_vk.presentation.mapper.getIconByName
 
 @Composable
 fun AppDetailsHeader(

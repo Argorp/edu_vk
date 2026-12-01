@@ -45,9 +45,13 @@ class AppDetailsViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val networkApp = repo.getAppById(appId)
-                val showcase = repo.getAllApps()
-                _showcaseApps.value = showcase.take(9)
+                val allApps = repo.getAllApps()
+                _showcaseApps.value = allApps
+                    .filter { it.id != currentAppId }
+                    .shuffled()
+                    .take(9)
+
+                val networkApp = allApps.find { it.id == appId }
 
                 if (networkApp != null) {
                     appDetailsRepository.syncAppDetails(networkApp)
