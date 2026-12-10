@@ -30,7 +30,7 @@ fun AppDetailsContent(
     val descriptionCollapsed = content.descriptionCollapsed
 
     Column(modifier.verticalScroll(rememberScrollState())) {
-        Log.d("WISHLIST", "UI: isInWishlist=${content.appDetails.isInWishlist}")
+        //Log.d("WISHLIST", "UI: isInWishlist=${content.appDetails.isInWishlist}")
         AppDetailsToolbar(
             onBackClick = onBackClick,
             onShareClick = onShareClick,

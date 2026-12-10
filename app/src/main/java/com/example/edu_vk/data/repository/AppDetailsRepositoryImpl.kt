@@ -20,7 +20,7 @@ class AppDetailsRepositoryImpl @Inject constructor(
 
     override suspend fun toggleWishlist(id: String) {
         val curEntity = appDetailsDao.getAppDetails(id).first()
-        Log.d("WISHLIST", "DB before update: isInWishlist=${curEntity?.isInWishlist}")
+        //Log.d("WISHLIST", "DB before update: isInWishlist=${curEntity?.isInWishlist}")
         curEntity?.let {
             appDetailsDao.updateWishlistStatus(id, !it.isInWishlist)
         }
