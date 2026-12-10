@@ -61,7 +61,7 @@ class AppDetailsViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                Log.e("AppDetails", "Network error", e)
+                //Log.e("AppDetails", "Network error", e)
                 if (_state.value is AppDetailsState.Loading) {
                     _state.value = AppDetailsState.Error
                 }
@@ -74,7 +74,7 @@ class AppDetailsViewModel @Inject constructor(
             appDetailsRepository.observeAppDetails(currentAppId!!)
                 .catch { _state.value = AppDetailsState.Error }
                 .collect { app ->
-                    Log.d("WISHLIST", "Flow emitted: isInWishlist=${app.isInWishlist}")
+                    //Log.d("WISHLIST", "Flow emitted: isInWishlist=${app.isInWishlist}")
                     val previousState = _state.value as? AppDetailsState.Content
 
                     _state.value = AppDetailsState.Content(
@@ -88,9 +88,9 @@ class AppDetailsViewModel @Inject constructor(
 
     fun toggleWishlist() {
         viewModelScope.launch {
-            Log.d("WISHLIST", "toggleWishlist called, id=$currentAppId")
+            //Log.d("WISHLIST", "toggleWishlist called, id=$currentAppId")
             currentAppId?.let { appDetailsRepository.toggleWishlist(it) }
-            Log.d("WISHLIST", "After toggle, DB updated")
+            //Log.d("WISHLIST", "After toggle, DB updated")
         }
     }
 
